@@ -12,6 +12,20 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [1.19.0] - 2026-11-29
+
+### Added
+
 - **Infinite scroll on the search page** (`params.search.remote.scroll =
   "infinite"`): results load ten at a time as the end of the list comes into
   view, with a "load more" button as the fallback; back from a result
