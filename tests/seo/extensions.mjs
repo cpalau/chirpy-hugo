@@ -249,6 +249,36 @@ expect('search.json has entries', search.length > 0, `${search.length}`);
 expect('search entries are capped', search.every((entry) => [...entry.content].length <= 40), search.map((e) => [...e.content].length).join(','));
 expect('search entries end on a whole word', search.every((entry) => !/&[#a-zA-Z0-9]*$/.test(entry.content)));
 
+/* remote search backend (params.search.backend = "remote") */
+{
+  const post = page('posts/hello');
+  const loader = /<script id="search-remote"[^>]*>/.exec(post)?.[0] ?? '';
+  expect('remote search: loader script', loader !== '', 'no #search-remote');
+  has('remote search: API path', loader, 'data-api="/buscar/api/search"');
+  has('remote search: results page', loader, 'data-page="/buscar/"');
+  has('remote search: limit', loader, 'data-limit="6"');
+  expect('remote search: SimpleJekyllSearch not loaded', !/simple-jekyll-search/.test(post) && !/SimpleJekyllSearch\(/.test(post));
+  has('remote search: html flag for the panel', post, /<html[^>]* data-search-panel/);
+  const panelAt = post.indexOf('id="panel-search"');
+  const updatedAt = post.indexOf('id="access-lastmod"');
+  const trendingAt = post.lastIndexOf('class="panel-heading"');
+  expect('remote search: panel box present', panelAt > 0);
+  expect('remote search: panel box after Recently Updated', updatedAt < 0 || panelAt > updatedAt, `${updatedAt} ${panelAt}`);
+  expect('remote search: panel box before Trending Tags', trendingAt > panelAt, `${panelAt} ${trendingAt}`);
+  has('remote search: panel form is a plain GET to the page', post, /<form class="panel-search-form" action="\/buscar\/" method="get"/);
+  has('remote search: panel heading label', post, 'Search the blog</h2>');
+  has('remote search: blog origin marker', post, '<input type="hidden" name="from" value="blog">');
+  has('remote search: inline styles', post, '#panel-search{');
+}
+
+/* extra robots.txt rules (params.robots.disallow) */
+{
+  const robots = fs.readFileSync(path.join(OUT, 'robots.txt'), 'utf8');
+  has('robots.txt keeps the upstream rule', robots, 'Disallow: /norobots/\n');
+  has('robots.txt adds the configured paths', robots, 'Disallow: /buscar/api/\nDisallow: /buscar/?q=\n');
+  has('robots.txt still ends with the sitemap', robots, /\n\nSitemap: https?:\/\/[^\n]+sitemap\.xml\s*$/);
+}
+
 /* term title and description templates */
 const term = page('categories/guides');
 has('term <title> uses the template', term, '<title>Posts about guides</title>');

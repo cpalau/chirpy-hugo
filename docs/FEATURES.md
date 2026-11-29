@@ -390,6 +390,8 @@ site is byte-identical.
 | B27 | print support | the printed page carries the sidebar, the panels and, in dark mode, a black background | `params.print.enabled` | G4c |
 | B28 | RSS per term and for the home page | readers want the feed of one tag or category; Hugo's embedded template titles it "<term> on <site>" in English and lists pages as items | `term.rss.xml`/`home.rss.xml`, rendered when `outputs` lists `rss`; `params.feeds.term_title` | G4c |
 | B29 | RSS autodiscovery | a reader that pastes a tag, category or landing page URL finds its feed | `params.feeds.discovery`, front matter `feeds` | G4c |
+| B30 | remote search backend and panel box | `search.json` holds the full text of every post and grows with the archive; substring matching has no ranking, stemming or typo tolerance | `params.search.backend = "remote"`, `params.search.remote.*` | G4c |
+| B31 | extra `robots.txt` rules | the template is fixed: a site cannot keep crawlers out of a search service's result pages | `params.robots.disallow` | G4c |
 
 They are documented in [`SEO.md`](SEO.md#11-beyond-upstream) and
 [`CONFIG.md`](CONFIG.md#121-beyond-upstream-opt-in).

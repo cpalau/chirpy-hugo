@@ -12,6 +12,17 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- **Remote search backend** (`params.search.backend = "remote"`, B30). The
+  search box queries a search service (`params.search.remote.api`) instead of
+  downloading `search.json`, shows instant results with the upstream markup
+  and opens the service's results page on Enter. With
+  `params.search.remote.panel = true` a search box also appears in the right
+  panel, between Recently Updated and Trending Tags, as a plain GET form with
+  instant results under it; on wide screens it replaces the topbar box. Off by
+  default: the default output is unchanged.
+- **Extra `robots.txt` rules** (`params.robots.disallow`, B31): a list of
+  paths added as `Disallow:` lines after upstream's `/norobots/`.
+
 ### Changed
 
 ### Deprecated

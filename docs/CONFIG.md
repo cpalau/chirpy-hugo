@@ -388,6 +388,13 @@ rendered HTML stays byte-identical to the original until a site enables one.
 | `params.print.cover` | `"compact"` | the cover on paper: `"compact"` (the whole image, 58 mm high), `"full"` or `"none"` |
 | `params.print.labels.*` | English | `print`, `printed`, `links`, `interactive`, `video`: the texts the print feature adds (parameters, because the translation catalogue is generated from upstream) |
 | `params.search.content_chars` | `0` | cap each `search.json` entry at this many characters, cut at a word boundary (0 keeps the full text, as upstream) |
+| `params.search.backend` | `""` | `"remote"` sends the search box to a search service instead of loading `search.json` with SimpleJekyllSearch (B30). The library is not loaded; `search.json` is still generated if `outputs` lists `search` |
+| `params.search.remote.api` | `"/search/api"` | JSON endpoint, `GET <api>?q=…&limit=…` → `{total, results: [{title, title_html?, url, snippet_html?, date?, category?, tags?, kind?}]}`. `title_html` and `snippet_html` must come HTML-escaped; only `<mark>` is kept |
+| `params.search.remote.page` | `"/search/"` | full results page (`GET <page>?q=…&from=blog`): Enter in the topbar box and the panel form open it |
+| `params.search.remote.limit` | `8` | instant results requested per query (the panel shows the first five) |
+| `params.search.remote.panel` | `false` | a search box in the right panel, between Recently Updated and Trending Tags; from the `xl` breakpoint, where the panel shows, the topbar box is hidden. It is a plain GET form, so it works without JavaScript |
+| `params.search.remote.labels.*` | English | `heading` (panel title, default the translated search hint), `placeholder`, `more` ("See all results") |
+| `params.robots.disallow` | `[]` | extra `Disallow:` lines in `robots.txt`, after upstream's `/norobots/` (B31), e.g. `["/search/api/", "/search/?q="]` |
 | `params.feeds.discovery` | `false` | `<link rel="alternate" type="application/rss+xml">` on term pages, on taxonomy pages (one per term, up to `params.feeds.taxonomy_max`) and on pages that list `feeds` in front matter: page paths whose RSS output is advertised, e.g. `feeds: ["/tags/linux", "/"]` |
 | `params.feeds.term_title` | `"{site}: {term}"` | title of a term RSS feed; `{term}` is the displayed term and `{site}` the site title |
 | `params.feeds.taxonomy_max` | `20` | a taxonomy page with more terms than this advertises the home RSS feed instead of one per term |

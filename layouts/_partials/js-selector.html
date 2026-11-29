@@ -14,7 +14,12 @@
   {{- $mathjax = $cdn.mathjax.js -}}
   {{- $mermaid = $cdn.mermaid.js -}}
 {{- end -}}
-{{- $urls := slice $origin.search.js -}}
+{{- /* Beyond upstream: the remote search backend does not need the
+       SimpleJekyllSearch library (search-loader.html). */ -}}
+{{- $urls := slice -}}
+{{- if ne site.Params.search.backend "remote" -}}
+  {{- $urls = slice $origin.search.js -}}
+{{- end -}}
 
 {{- if in (slice "post" "page" "home") $kind -}}
   {{- $urls = $urls | append (index $origin "lazy-polyfill").js -}}

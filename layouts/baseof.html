@@ -4,7 +4,7 @@
 {{- $lang := or .Params.lang .Site.Params.alt_lang .Site.Language.Lang -}}
 {{- partialCached "check-config.html" . -}}
 <!-- `alt_lang` can specify a language different from the UI -->
-<html lang="{{ $lang }}"{{ with .Site.Language.Direction }} dir="{{ . }}"{{ end }}{{ if in (slice "light" "dark") $mode }} data-bs-theme="{{ $mode }}"{{ end }}>
+<html lang="{{ $lang }}"{{ with .Site.Language.Direction }} dir="{{ . }}"{{ end }}{{ if in (slice "light" "dark") $mode }} data-bs-theme="{{ $mode }}"{{ end }}{{ if and (eq .Site.Params.search.backend "remote") .Site.Params.search.remote.panel }} data-search-panel{{ end }}>
   {{ partial "head.html" . }}
   <body>
     {{ partial "sidebar.html" . }}
@@ -22,6 +22,9 @@
           <aside aria-label="Panel" id="panel-wrapper" class="col-xl-3 ps-2 text-muted">
             <div class="access">
               {{ partial "update-list.html" . }}
+              {{- if and (eq site.Params.search.backend "remote") site.Params.search.remote.panel }}
+              {{ partial "search-panel.html" . }}
+              {{- end }}
               {{ partial "trending-tags.html" . }}
             </div>
             {{ block "panel" . }}{{ end }}

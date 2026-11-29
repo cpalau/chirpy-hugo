@@ -183,6 +183,18 @@ defaultContentLanguageInSubdir = false
 
 [params.search]
   content_chars = 40
+  backend = "remote"
+  [params.search.remote]
+    page = "/buscar/"
+    api = "/buscar/api/search"
+    limit = 6
+    panel = true
+    [params.search.remote.labels]
+      heading = "Search the blog"
+      more = "All results"
+
+[params.robots]
+  disallow = ["/buscar/api/", "/buscar/?q="]
 
 [params.assets]
   dayjs_locale = "/assets/js/dayjs/:LOCALE.js"

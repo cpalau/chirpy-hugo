@@ -9,6 +9,19 @@
 {{- /* The index weighs ~260 KB compressed and is parsed on the main thread.
        It is not loaded until the reader opens the search: it used to load on
        DOMContentLoaded on every page and competed with the LCP image. */ -}}
+{{- /* Beyond upstream (opt-in, `params.search.backend = "remote"`): the box
+       asks a search service (params.search.remote.api) instead of loading
+       search.json, and Enter opens its results page. */ -}}
+{{- if eq site.Params.search.backend "remote" -}}
+  {{- $cfg := site.Params.search.remote -}}
+  {{- $labels := $cfg.labels | default dict -}}
+  {{- with resources.Get "chirpy-hugo/search-remote.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
+<script id="search-remote" defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"
+  data-api="{{ $cfg.api | default "/search/api" | relURL }}" data-page="{{ $cfg.page | default "/search/" | relURL }}"
+  data-limit="{{ $cfg.limit | default 8 }}" data-more="{{ $labels.more | default "See all results" }}"
+  data-none="{{ T "search.no_results" }}"></script>
+  {{- end }}
+{{- else -}}
 <script>
   (() => {
     let started = false;
@@ -53,3 +66,4 @@
     });
   })();
 </script>
+{{- end -}}
