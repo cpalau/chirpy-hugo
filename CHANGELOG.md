@@ -12,6 +12,20 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [1.17.0] - 2026-11-29
+
+### Added
+
 - **Remote search backend** (`params.search.backend = "remote"`, B30). The
   search box queries a search service (`params.search.remote.api`) instead of
   downloading `search.json`, shows instant results with the upstream markup
