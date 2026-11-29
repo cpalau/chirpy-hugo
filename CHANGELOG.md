@@ -12,6 +12,11 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- **Topbar search that opens the results page** (`params.search.remote.topbar =
+  "page"`, opt-in): the magnifier on mobile and the topbar box go to the
+  search page with its box focused, instead of showing the in-page instant
+  results, so the topbar and the sidebar link lead to the same search.
+
 ### Changed
 
 ### Deprecated

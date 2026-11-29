@@ -284,6 +284,7 @@ expect('search entries end on a whole word', search.every((entry) => !/&[#a-zA-Z
   expect('search page: no second box in its own panel', !sp.includes('id="panel-search"'));
   has('search page: labels reach the script', sp, /data-labels="\{[^"]*results[^"]*hits/);
   has('search page: infinite scroll setting reaches the script', sp, 'data-scroll="infinite"');
+  has('search page: topbar setting reaches the script', sp, 'data-topbar="page"');
   has('search page: noindex', sp, /<meta name="robots" content="noindex/);
   has('search page: topbar shows the page title', sp, /<div id="topbar-title">\s*Buscador\s*<\/div>/);
   const sitemap = fs.readFileSync(path.join(OUT, 'sitemap.xml'), 'utf8');

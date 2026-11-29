@@ -9,7 +9,9 @@
  * (only <mark> is expected); everything else is inserted as text.
  *
  * - Topbar box (#search-input): instant results in #search-results with the
- *   upstream result markup; Enter opens the full results page.
+ *   upstream result markup; Enter opens the full results page. With
+ *   `params.search.remote.topbar = "page"`, the magnifier and the box open
+ *   the results page instead, with its search box focused.
  * - Panel box (#panel-search): a GET form to the results page; instant
  *   results listed under it.
  */
@@ -147,7 +149,37 @@ function renderTop(data, q) {
   }
 }
 
-if (topInput && topResults) {
+/* topbar = "page": the magnifier (#search-trigger, mobile) and the topbar box
+   go to the results page, so every entry point shows the same search. The
+   listener is on window in the capture phase, ahead of the theme's own
+   handler that opens the in-page search mode. */
+const FOCUS_KEY = 'search-remote:focus';
+const toPage = cfg.dataset.topbar === 'page';
+if (toPage) {
+  const go = (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const here = document.getElementById('search-page');
+    if (here) {
+      const box = here.querySelector('.search-page-form input[name="q"]');
+      scrollTo(0, 0);
+      box?.focus();
+      return;
+    }
+    const typed = topInput ? topInput.value.trim() : '';
+    try { sessionStorage.setItem(FOCUS_KEY, '1'); } catch { /* storage blocked */ }
+    location.href = typed ? pageURL(typed) : PAGE;
+  };
+  addEventListener('click', (e) => {
+    if (e.target instanceof Element && e.target.closest('#search-trigger')) go(e);
+  }, true);
+  if (topInput) {
+    topInput.setAttribute('readonly', '');
+    addEventListener('focusin', (e) => { if (e.target === topInput) { topInput.blur(); go(e); } }, true);
+  }
+}
+
+if (topInput && topResults && !toPage) {
   const run = debounce(async () => {
     const q = topInput.value.trim();
     if (q.length < 2) {
@@ -297,7 +329,12 @@ if (searchPage) {
   for (const k of ['kind', 'sort']) {
     if (params.get(k)) form.append(el('input', { type: 'hidden', name: k, value: params.get(k) }));
   }
-  if (!q && matchMedia('(pointer: fine)').matches) input.focus();
+  let asked = false;
+  try {
+    asked = sessionStorage.getItem(FOCUS_KEY) === '1';
+    sessionStorage.removeItem(FOCUS_KEY);
+  } catch { /* storage blocked */ }
+  if (asked || (!q && matchMedia('(pointer: fine)').matches)) input.focus();
 
   /** URL of this page with some parameters changed ('' removes one). */
   const link = (changes) => {

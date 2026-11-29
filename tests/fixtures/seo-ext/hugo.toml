@@ -191,6 +191,7 @@ defaultContentLanguageInSubdir = false
     panel = true
     examples = ["docker", "linux kernel"]
     scroll = "infinite"
+    topbar = "page"
     [params.search.remote.labels]
       heading = "Search the blog"
       more = "All results"
