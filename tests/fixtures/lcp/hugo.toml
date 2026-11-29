@@ -12,3 +12,7 @@ enableRobotsTXT = true
   # Opt-in render-path optimisation the LCP gate verifies.
   [params.performance]
     content_visibility = true
+    # Black (sidebar title only) preloaded only where the sidebar shows.
+    title_font_preload = "desktop"
+    # GLightbox loads on the first click on an image.
+    lazy_lightbox = true

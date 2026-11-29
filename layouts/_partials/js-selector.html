@@ -24,7 +24,9 @@
 {{- if in (slice "post" "page" "home") $kind -}}
   {{- $urls = $urls | append (index $origin "lazy-polyfill").js -}}
   {{- if ne $kind "home" -}}
-    {{- $urls = $urls | append $origin.glightbox.js -}}
+    {{- if not site.Params.performance.lazy_lightbox -}}
+      {{- $urls = $urls | append $origin.glightbox.js -}}
+    {{- end -}}
     {{- $urls = $urls | append $origin.clipboard.js -}}
   {{- end -}}
 {{- end -}}
@@ -60,6 +62,9 @@
   {{- $bundle = $kind -}}
 {{- else if in (slice "archives" "category" "tag") $kind -}}
   {{- $bundle = "misc" -}}
+{{- end }}
+{{- if and site.Params.performance.lazy_lightbox (in (slice "post" "page") $kind) }}
+{{ partial "lightbox-lazy.html" (dict "css" (partial "lib-url.html" $origin.glightbox.css) "js" (partial "lib-url.html" $origin.glightbox.js)) }}
 {{- end }}
 <script defer src="{{ printf "assets/js/dist/%s.min.js" $bundle | relURL }}"></script>
 

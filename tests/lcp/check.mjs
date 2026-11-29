@@ -18,7 +18,11 @@
  *      above-the-fold layout keeps `content-visibility` for the article body
  *      (`params.performance.content_visibility`, on in this fixture);
  *   6. the search index is no longer fetched on load: SimpleJekyllSearch is
- *      initialised from a user gesture.
+ *      initialised from a user gesture;
+ *   7. the Black font is preloaded only from 850px, where the sidebar title
+ *      that uses it is visible (`params.performance.title_font_preload`);
+ *   8. GLightbox is not requested upfront: an inline stub before the page
+ *      bundle loads it on the first click (`params.performance.lazy_lightbox`).
  */
 
 import { execFileSync } from 'node:child_process';
@@ -106,6 +110,21 @@ const loader = home.indexOf('SimpleJekyllSearch(');
 check('the index URL is inside the loader', home.indexOf('search.json') > loader && loader !== -1);
 check('the search binds a focus gesture', /addEventListener\(["']focus["']/.test(home));
 check('the search is not initialised at parse time', home.indexOf('search.json') > home.indexOf('SimpleJekyllSearch('));
+
+console.log('\nfonts');
+const black = post.match(/<link rel=preload[^>]*SourceSansPro-Black\.woff2[^>]*>/)?.[0] ?? '';
+check('the Black preload exists', black.length > 0);
+check('the Black preload is desktop-only (opt-in)', /media="\(min-width: ?850px\)"/.test(black), black);
+
+console.log('\nlightbox');
+const bundle = post.search(/<script defer src=["']?\/assets\/js\/dist\/post\.min\.js/);
+const stub = post.indexOf('window.GLightbox=');
+check('no glightbox script tag (opt-in)', !/<script[^>]*src=["']?[^"' >]*glightbox[^"' >]*\.js/.test(post));
+check('no glightbox stylesheet (opt-in)', !/<link rel=stylesheet[^>]*glightbox/.test(post));
+check('the lazy stub is present', stub !== -1);
+check('the stub runs before the page bundle', stub !== -1 && bundle !== -1 && stub < bundle, `stub ${stub}, bundle ${bundle}`);
+check('the stub knows where the library is', /glightbox[^"']*\.js/.test(post.slice(post.lastIndexOf('<script', stub), bundle)));
+check('the copy-code script is still loaded', /clipboard/.test(post));
 
 console.log(failures === 0 ? '\nLCP markup verified' : `\n${failures} failure(s)`);
 process.exit(failures === 0 ? 0 : 1);

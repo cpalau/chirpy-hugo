@@ -12,6 +12,16 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- **Desktop-only Black font preload** (`params.performance.title_font_preload = "desktop"`,
+  opt-in): the Source Sans Pro Black weight only draws the sidebar site title,
+  which is off-canvas below 850px; the preload gets a media query so phones do
+  not fetch ~29 KB before first paint.
+- **Lazy lightbox** (`params.performance.lazy_lightbox = true`, opt-in): GLightbox
+  is loaded on the first click on an image instead of with every post. An inline
+  stub before the page bundle keeps upstream's `GLightbox({ selector })` calls
+  working, then creates the real instances and opens the clicked image; if the
+  library cannot load, the link opens the image. The LCP gate asserts both.
+
 ### Changed
 
 ### Deprecated
