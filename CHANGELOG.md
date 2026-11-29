@@ -12,6 +12,20 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [1.20.0] - 2026-11-29
+
+### Added
+
 - **Topbar search that opens the results page** (`params.search.remote.topbar =
   "page"`, opt-in): the magnifier on mobile and the topbar box go to the
   search page with its box focused, instead of showing the in-page instant
