@@ -12,6 +12,20 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [1.22.0] - 2026-11-29
+
+### Added
+
 - **search.json is optional with the remote search** (`params.search.backend =
   "remote"`): the configuration check no longer asks for the `search` home
   output, so a site can drop it and build faster.
