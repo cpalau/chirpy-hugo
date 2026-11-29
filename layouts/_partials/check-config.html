@@ -28,9 +28,16 @@
   {{- $missing = $missing | append "markup.highlight.noClasses = false" -}}
 {{- end -}}
 
-{{- /* The five home outputs: /feed.xml, search.json, swconf.js, manifest. */ -}}
+{{- /* The five home outputs: /feed.xml, search.json, swconf.js, manifest.
+       Beyond upstream: with `params.search.backend = "remote"` no search box
+       reads search.json, so a site may drop that output (it was ~15 % of the
+       build on a 200-post site). */ -}}
+{{- $required := slice "feed" "search" "swconf" "manifest" -}}
+{{- if eq site.Params.search.backend "remote" -}}
+  {{- $required = slice "feed" "swconf" "manifest" -}}
+{{- end -}}
 {{- $formats := slice -}}
-{{- range $name := slice "feed" "search" "swconf" "manifest" -}}
+{{- range $name := $required -}}
   {{- if not (site.Home.OutputFormats.Get $name) -}}
     {{- $formats = $formats | append $name -}}
   {{- end -}}

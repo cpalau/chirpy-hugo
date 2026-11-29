@@ -12,6 +12,10 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- **search.json is optional with the remote search** (`params.search.backend =
+  "remote"`): the configuration check no longer asks for the `search` home
+  output, so a site can drop it and build faster.
+
 - **`params.cache_panel` also caches the taxonomy labels**: the map of tag and
   category labels is built once per language and taxonomy instead of on every
   call. Same HTML; on a 200-post site the build takes ~17 % less.

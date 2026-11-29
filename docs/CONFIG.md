@@ -388,7 +388,7 @@ rendered HTML stays byte-identical to the original until a site enables one.
 | `params.print.cover` | `"compact"` | the cover on paper: `"compact"` (the whole image, 58 mm high), `"full"` or `"none"` |
 | `params.print.labels.*` | English | `print`, `printed`, `links`, `interactive`, `video`: the texts the print feature adds (parameters, because the translation catalogue is generated from upstream) |
 | `params.search.content_chars` | `0` | cap each `search.json` entry at this many characters, cut at a word boundary (0 keeps the full text, as upstream) |
-| `params.search.backend` | `""` | `"remote"` sends the search box to a search service instead of loading `search.json` with SimpleJekyllSearch (B30). The library is not loaded; `search.json` is still generated if `outputs` lists `search` |
+| `params.search.backend` | `""` | `"remote"` sends the search box to a search service instead of loading `search.json` with SimpleJekyllSearch (B30). The library is not loaded; `search.json` is still generated if `outputs` lists `search`, and with this backend the configuration check no longer requires that output, so a site can drop it |
 | `params.search.remote.api` | `"/search/api"` | JSON endpoint, `GET <api>?q=…&limit=…` → `{total, results: [{title, title_html?, url, snippet_html?, date?, category?, tags?, kind?}]}`. `title_html` and `snippet_html` must come HTML-escaped; only `<mark>` is kept |
 | `params.search.remote.page` | `"/search/"` | full results page (`GET <page>?q=…&from=blog`): Enter in the topbar box and the panel form open it |
 | `params.search.remote.limit` | `8` | instant results requested per query (the panel shows the first five) |
