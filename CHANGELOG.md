@@ -12,13 +12,24 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- **Search results page inside the site** (`layout: search`, B32). A page
+  with this layout is the results page of the remote search backend: it keeps
+  the sidebar, topbar and panel, and shows the results with the home list
+  cards (cover, title, snippet, date, category), code and terminal excerpts,
+  filters by type, category, year and tag, sort by date, spelling
+  corrections and pagination. Everything is a plain link, so the back button
+  and shared URLs work.
+
+### Fixed
+
+- The topbar title of a page with a custom layout showed the layout name
+  ("Search") instead of the page title.
+
 ### Changed
 
 ### Deprecated
 
 ### Removed
-
-### Fixed
 
 ### Security
 

@@ -35,7 +35,8 @@
     <div id="topbar-title">
       {{- if eq $kind "home" }}
         {{- T "title" | default .Site.Title -}}
-      {{- else if eq $kind "page" }}
+      {{- else if in (slice "page" "search") $kind }}
+        {{- /* "search": the remote search page (B32) is a page too. */ -}}
         {{- partial "display-title.html" . -}}
       {{- else }}
         {{- T (printf "layout.%s" $kind) | default (strings.FirstUpper $kind) -}}

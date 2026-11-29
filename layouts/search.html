@@ -1,0 +1,32 @@
+{{- /* Beyond upstream (opt-in, B32): the results page of the remote search
+       backend, as a page of the site. A page with `layout: search` (for
+       example content/search.md) renders here inside baseof, so the sidebar,
+       topbar and panel stay; search-remote.js fills the results from
+       params.search.remote.api with the same cards as the home list.
+       Without JavaScript the form still submits, and the note says why the
+       list is empty. */ -}}
+{{- define "main" }}
+{{- $cfg := site.Params.search.remote -}}
+{{- $labels := $cfg.labels | default dict -}}
+{{- $placeholder := $labels.placeholder | default (printf "%s..." (strings.FirstUpper (T "search.hint"))) -}}
+<article class="px-1" id="search-page"
+  data-examples="{{ delimit ($cfg.examples | default slice) "|" }}">
+  <h1 class="dynamic-title">{{ partial "display-title.html" . }}</h1>
+  <div class="content">
+    <form class="search-page-form" action="{{ .RelPermalink }}" method="get" role="search">
+      <i class="fas fa-search fa-fw" aria-hidden="true"></i>
+      <input class="form-control" type="search" name="q" maxlength="200" autocomplete="off" enterkeyhint="search"
+        aria-label="{{ partial "display-title.html" . }}" placeholder="{{ $placeholder }}">
+      <button class="btn btn-primary" type="submit">{{ $labels.submit | default (strings.FirstUpper (T "search.hint")) }}</button>
+    </form>
+    <div id="search-page-status" class="search-page-status" aria-live="polite"></div>
+    <nav id="search-page-filters" class="search-page-filters" aria-label="{{ $labels.filters | default "Filters" }}" hidden></nav>
+  </div>
+  <div id="post-list" class="search-page-results flex-grow-1 px-xl-1"></div>
+  <div id="search-page-pager"></div>
+  <div id="search-page-intro" class="content search-page-intro">
+    {{ .Content }}
+  </div>
+  <noscript><p class="search-page-noscript">{{ $labels.noscript | default "The results need JavaScript." }}</p></noscript>
+</article>
+{{- end }}

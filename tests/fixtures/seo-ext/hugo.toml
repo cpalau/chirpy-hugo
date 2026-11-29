@@ -189,9 +189,12 @@ defaultContentLanguageInSubdir = false
     api = "/buscar/api/search"
     limit = 6
     panel = true
+    examples = ["docker", "linux kernel"]
     [params.search.remote.labels]
       heading = "Search the blog"
       more = "All results"
+      submit = "Go"
+      results = "hits"
 
 [params.robots]
   disallow = ["/buscar/api/", "/buscar/?q="]

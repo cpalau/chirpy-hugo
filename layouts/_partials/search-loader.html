@@ -19,7 +19,7 @@
 <script id="search-remote" defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"
   data-api="{{ $cfg.api | default "/search/api" | relURL }}" data-page="{{ $cfg.page | default "/search/" | relURL }}"
   data-limit="{{ $cfg.limit | default 8 }}" data-more="{{ $labels.more | default "See all results" }}"
-  data-none="{{ T "search.no_results" }}"></script>
+  data-none="{{ T "search.no_results" }}" data-labels="{{ $labels | jsonify }}"></script>
   {{- end }}
 {{- else -}}
 <script>

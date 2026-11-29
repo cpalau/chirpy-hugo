@@ -392,6 +392,7 @@ site is byte-identical.
 | B29 | RSS autodiscovery | a reader that pastes a tag, category or landing page URL finds its feed | `params.feeds.discovery`, front matter `feeds` | G4c |
 | B30 | remote search backend and panel box | `search.json` holds the full text of every post and grows with the archive; substring matching has no ranking, stemming or typo tolerance | `params.search.backend = "remote"`, `params.search.remote.*` | G4c |
 | B31 | extra `robots.txt` rules | the template is fixed: a site cannot keep crawlers out of a search service's result pages | `params.robots.disallow` | G4c |
+| B32 | search results page inside the site | a results page outside the theme loses the sidebar, the panels and the visual language of the site | `layout: search` + `params.search.remote.*` | G4c |
 
 They are documented in [`SEO.md`](SEO.md#11-beyond-upstream) and
 [`CONFIG.md`](CONFIG.md#121-beyond-upstream-opt-in).
