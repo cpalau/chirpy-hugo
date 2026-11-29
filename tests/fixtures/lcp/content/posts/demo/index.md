@@ -8,3 +8,5 @@ image:
 ---
 
 Body text so the page is not empty.
+
+![A screenshot used as the inline fixture](shot.webp "Inline screenshot")
