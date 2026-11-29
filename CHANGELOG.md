@@ -12,7 +12,20 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- **Infinite scroll on the search page** (`params.search.remote.scroll =
+  "infinite"`): results load ten at a time as the end of the list comes into
+  view, with a "load more" button as the fallback; back from a result
+  restores the loaded results and the scroll position (only on back/forward).
+- **Search page head and index figures**: optional tagline and lede, and the
+  size of the index (posts, words, code blocks, terminal recordings) before
+  the first search.
+
 ### Changed
+
+- **The search page has its own markup** (`search-hit`, `search-ledger`…)
+  instead of the home list cards, with a neutral look: each result shows its
+  address, title, meta, snippet, code or terminal excerpt and cover, and a
+  site can restyle the whole page under `#search-page`.
 
 ### Deprecated
 

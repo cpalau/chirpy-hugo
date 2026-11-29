@@ -190,6 +190,7 @@ defaultContentLanguageInSubdir = false
     limit = 6
     panel = true
     examples = ["docker", "linux kernel"]
+    scroll = "infinite"
     [params.search.remote.labels]
       heading = "Search the blog"
       more = "All results"

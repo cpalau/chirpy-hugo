@@ -260,10 +260,11 @@ if (panel) {
 }
 
 /* ── Search page (layout "search", B32) ──────────────────────────────────
-   Reads q, page and the filters from the URL, asks the API with facets and
-   renders the results with the home list's card markup, so they look like
-   the rest of the site. Filters and pages are plain links: the back button
-   and shared URLs just work. */
+   Reads q, page and the filters from the URL and asks the API with facets.
+   Before a search it shows example queries and the size of the index; with
+   one, the results as "hits": address, title, meta, snippet, an excerpt of
+   the code or terminal recording that matched, and the cover. Filters and
+   pages are plain links: the back button and shared URLs just work. */
 const searchPage = document.getElementById('search-page');
 if (searchPage) {
   const L = Object.assign({
@@ -273,8 +274,10 @@ if (searchPage) {
     nothinghint: 'Try fewer words, or the name of the tool or command as it is written.',
     didyoumean: 'Did you mean', relaxed: 'No post has every word: these have at least one.',
     alsoin: 'also in', code: 'Code', terminal: 'Terminal recording', image: 'Image', updated: 'updated',
-    minutes: 'min', newsletter: 'newsletter', remove: 'Remove filter', error: 'The search is not answering right now. Try again in a minute.',
-    intro: 'Search {articles} posts, {code} code blocks and {casts} terminal recordings.', examples: 'Try',
+    minutes: 'min', newsletter: 'newsletter', error: 'The search is not answering right now. Try again in a minute.',
+    examples: 'Try', stat_articles: 'posts', stat_newsletters: 'newsletters', stat_words: 'words',
+    stat_code: 'code blocks', stat_casts: 'terminal recordings', previous: 'Previous', next: 'Next',
+    loadmore: 'Load more results', loading: 'Loading…', end: 'No more results',
     where_code: 'code', where_terminal: 'terminal', where_images: 'images'
   }, JSON.parse(cfg.dataset.labels || '{}'));
 
@@ -285,16 +288,16 @@ if (searchPage) {
   const input = form.querySelector('input[name="q"]');
   const status = document.getElementById('search-page-status');
   const filters = document.getElementById('search-page-filters');
-  const list = document.getElementById('post-list');
+  const list = document.getElementById('search-page-results');
   const pager = document.getElementById('search-page-pager');
-  const intro = document.getElementById('search-page-intro');
-  const fmtN = (n) => Number(n).toLocaleString(document.documentElement.lang || undefined);
+  const lang = document.documentElement.lang || undefined;
+  const fmtN = (n) => Number(n).toLocaleString(lang);
 
   input.value = q;
-  // Keep the filters when the query changes from this page's form.
   for (const k of ['kind', 'sort']) {
     if (params.get(k)) form.append(el('input', { type: 'hidden', name: k, value: params.get(k) }));
   }
+  if (!q && matchMedia('(pointer: fine)').matches) input.focus();
 
   /** URL of this page with some parameters changed ('' removes one). */
   const link = (changes) => {
@@ -307,32 +310,31 @@ if (searchPage) {
     }
     return `${location.pathname}?${p}`;
   };
+  const queryURL = (text) => `${location.pathname}?q=${encodeURIComponent(text)}`;
 
   const examples = () => {
     const words = (searchPage.dataset.examples || '').split('|').filter(Boolean);
     if (!words.length) return null;
     const box = el('div', { class: 'search-page-examples' });
     box.append(el('span', {}, L.examples));
-    for (const w of words) box.append(el('a', { class: 'post-tag btn btn-outline-primary', href: `${location.pathname}?q=${encodeURIComponent(w)}` }, w));
+    for (const w of words) box.append(el('a', { class: 'search-chip', href: queryURL(w) }, w));
     return box;
   };
 
   const notice = (text, a, small) => {
     const p = el('p', { class: 'search-page-notice' });
     p.append(text);
-    if (a) {
-      p.append(' ');
-      p.append(a);
-    }
+    if (a) p.append(' ', a);
     if (small) {
-      p.append(el('br'));
-      p.append(small);
+      const sm = el('small');
+      sm.append(small);
+      p.append(sm);
     }
     status.append(p);
   };
 
   function chip(label, count, href, active) {
-    const a = el('a', { class: `post-tag btn btn-outline-primary${active ? ' active' : ''}`, href });
+    const a = el('a', { class: `search-chip${active ? ' active' : ''}`, href });
     if (active) a.setAttribute('aria-current', 'true');
     a.append(label);
     if (count !== undefined) a.append(el('span', { class: 'count' }, String(count)));
@@ -344,8 +346,8 @@ if (searchPage) {
     const f = data.facets || {};
     const kinds = f.kinds || {};
     const total = Object.values(kinds).reduce((a, b) => a + b, 0);
-    const tabs = el('div', { class: 'search-page-tabs' });
     const kind = params.get('kind') || '';
+    const tabs = el('div', { class: 'search-page-tabs' });
     const tab = (label, value, n) => {
       const a = el('a', { href: link({ kind: value }) }, label);
       if (n !== undefined && !kind) a.append(el('span', { class: 'count' }, fmtN(n)));
@@ -362,7 +364,6 @@ if (searchPage) {
     }
     tabs.append(sorts);
     filters.append(tabs);
-
     const group = (title, key, values, max) => {
       const current = params.get(key) || '';
       if (!values || (!values.length && !current)) return;
@@ -382,28 +383,32 @@ if (searchPage) {
     filters.hidden = false;
   }
 
-  function card(h, pos) {
-    const art = el('article', { class: 'card-wrapper card' });
-    const a = el('a', { href: h.url, class: 'post-preview row g-0 flex-md-row-reverse' });
-    a.addEventListener('click', () => trackClick(q, (page - 1) * 10 + pos, h.url, 'buscador'));
-    let col = '12';
-    if (h.cover) {
-      const pic = el('div', { class: 'col-md-5' });
-      const box = el('div', { class: 'preview-img' });
-      box.append(el('img', { src: h.cover, alt: '', width: '480', height: '270', loading: 'lazy', decoding: 'async' }));
-      pic.append(box);
-      a.append(pic);
-      col = '7';
-    }
-    const c = el('div', { class: `col-md-${col}` });
-    const body = el('div', { class: 'card-body d-flex flex-column' });
-    const title = el('h2', { class: 'card-title my-2 mt-md-0' });
-    title.append(h.title_html ? marked(h.title_html) : h.title);
-    body.append(title);
-    const text = el('div', { class: 'card-text content mt-0 mb-3' });
-    const p = el('p');
+  function hit(h, pos) { // pos: 1-based position among all results
+    const li = el('li', { class: 'search-hit' });
+    const body = el('div', { class: 'search-hit__body' });
+    const crumb = el('div', { class: 'search-hit__crumb' });
+    crumb.append(el('b', {}, location.host), ` › ${h.url.replace(/^\/|\/$/g, '')}`);
+    body.append(crumb);
+    const h2 = el('h2', { class: 'search-hit__title' });
+    const a = el('a', { href: h.url });
+    a.append(h.title_html ? marked(h.title_html) : h.title);
+    a.addEventListener('click', () => {
+      trackClick(q, pos, h.url, 'buscador');
+      remember();
+    });
+    h2.append(a);
+    body.append(h2);
+    const meta = el('div', { class: 'search-hit__meta' });
+    meta.append(el('time', { datetime: h.date }, fmtDate(h.date)));
+    if (h.modified) meta.append(el('span', {}, `${L.updated} ${fmtDate(h.modified)}`));
+    if (h.category) meta.append(el('span', {}, h.category));
+    meta.append(el('span', {}, `${h.minutes} ${L.minutes}`));
+    if (h.kind === 'newsletter') meta.append(el('span', { class: 'search-badge' }, L.newsletter));
+    if (h.where && h.where.length) meta.append(el('span', { class: 'search-badge' }, `${L.alsoin} ${h.where.map((w) => L[`where_${w}`] || w).join(' · ')}`));
+    body.append(meta);
+    const p = el('p', { class: 'search-hit__snippet' });
     p.append(marked(h.snippet_html));
-    text.append(p);
+    body.append(p);
     const excerpt = h.code_html ? [L.code, h.code_html, 'code'] : h.terminal_html ? [L.terminal, h.terminal_html, 'terminal'] : null;
     if (excerpt) {
       const fig = el('figure', { class: `search-excerpt ${excerpt[2]}` });
@@ -411,81 +416,61 @@ if (searchPage) {
       const pre = el('pre');
       pre.append(marked(excerpt[1]));
       fig.append(pre);
-      text.append(fig);
+      body.append(fig);
     } else if (h.image_html) {
       const pi = el('p', { class: 'search-excerpt-image' });
       pi.append(el('span', {}, L.image), marked(h.image_html));
-      text.append(pi);
+      body.append(pi);
     }
-    const badges = [];
-    if (h.kind === 'newsletter') badges.push(L.newsletter);
-    if (h.where && h.where.length) badges.push(`${L.alsoin} ${h.where.map((w) => L[`where_${w}`] || w).join(' · ')}`);
-    if (badges.length) {
-      const row = el('p', { class: 'search-where' });
-      for (const b of badges) row.append(el('span', { class: 'search-badge' }, b));
-      text.append(row);
+    li.append(body);
+    if (h.cover) {
+      const t = el('a', { class: 'search-hit__thumb', href: h.url, tabindex: '-1', 'aria-hidden': 'true' });
+      t.append(el('img', { src: h.cover, alt: '', width: '480', height: '270', loading: 'lazy', decoding: 'async' }));
+      li.append(t);
     }
-    body.append(text);
-    const meta = el('div', { class: 'post-meta flex-grow-1 d-flex align-items-end' });
-    const left = el('div', { class: 'me-auto' });
-    left.append(el('i', { class: 'far fa-calendar fa-fw me-1' }), el('time', { datetime: h.date }, fmtDate(h.date)));
-    if (h.category) left.append(' ', el('i', { class: 'far fa-folder-open fa-fw me-1' }), el('span', { class: 'categories' }, h.category));
-    meta.append(left, el('span', { class: 'search-minutes' }, `${h.minutes} ${L.minutes}`));
-    body.append(meta);
-    c.append(body);
-    a.append(c);
-    art.append(a);
-    return art;
+    return li;
   }
 
   function renderPager(data) {
     pager.textContent = '';
     if (data.pages < 2) return;
     const nav = el('nav', { 'aria-label': 'Page Navigation' });
-    const ul = el('ul', { class: 'pagination align-items-center mt-4 mb-0' });
-    const item = (label, n, { disabled = false, active = false, aria } = {}) => {
-      const li = el('li', { class: `page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}` });
-      const a = el('a', { class: 'page-link', href: disabled ? '#' : link({ page: n > 1 ? String(n) : '' }) });
-      if (aria) a.setAttribute('aria-label', aria);
-      if (typeof label === 'string') a.textContent = label;
-      else a.append(label);
-      li.append(a);
-      return li;
-    };
-    ul.append(item(el('i', { class: 'fas fa-angle-left' }), page - 1, { disabled: page <= 1, aria: 'previous-page' }));
+    if (page > 1) nav.append(el('a', { class: 'wide', href: link({ page: page > 2 ? String(page - 1) : '' }), rel: 'prev' }, `← ${L.previous}`));
     let gap = false;
     for (let i = 1; i <= data.pages; i++) {
-      if (i === 1 || i === data.pages || Math.abs(i - page) <= 1) {
-        ul.append(item(String(i), i, { active: i === page }));
+      if (i === 1 || i === data.pages || Math.abs(i - page) <= 2) {
+        if (i === page) nav.append(el('span', { 'aria-current': 'page' }, String(i)));
+        else nav.append(el('a', { href: link({ page: i > 1 ? String(i) : '' }) }, String(i)));
         gap = false;
       } else if (!gap) {
-        const li = el('li', { class: 'page-item disabled' });
-        li.append(el('span', { class: 'page-link' }, '...'));
-        ul.append(li);
+        nav.append(el('span', { class: 'gap' }, '…'));
         gap = true;
       }
     }
-    ul.append(item(el('i', { class: 'fas fa-angle-right' }), page + 1, { disabled: page >= data.pages, aria: 'next-page' }));
-    nav.append(ul);
+    if (page < data.pages) nav.append(el('a', { class: 'wide', href: link({ page: String(page + 1) }), rel: 'next' }, `${L.next} →`));
     pager.append(nav);
   }
 
   async function home() {
     const ex = examples();
+    if (ex) status.append(ex);
     try {
       const r = await fetch(API.replace(/\/search$/, '/stats'));
-      if (r.ok) {
-        const s = await r.json();
-        status.append(el('p', { class: 'search-page-lead' },
-          L.intro.replace('{articles}', fmtN(s.articles + s.newsletters)).replace('{code}', fmtN(s.code_blocks)).replace('{casts}', fmtN(s.terminal_recordings))));
+      if (!r.ok) return;
+      const s = await r.json();
+      const dl = el('dl', { class: 'search-ledger' });
+      for (const [n, label] of [[s.articles, L.stat_articles], [s.words, L.stat_words], [s.code_blocks, L.stat_code], [s.terminal_recordings, L.stat_casts]]) {
+        const d = el('div');
+        d.append(el('dt', {}, label), el('dd', {}, fmtN(n)));
+        dl.append(d);
       }
+      status.append(dl);
     } catch { /* the form still works */ }
-    if (ex) status.append(ex);
   }
 
   async function run() {
+    searchPage.dataset.state = 'results';
     document.title = `${q} · ${document.title}`;
-    intro.hidden = true;
     const api = new URLSearchParams({ q, facets: '1' });
     for (const k of ['page', 'kind', 'cat', 'tag', 'year', 'sort', 'exact']) if (params.get(k)) api.set(k, params.get(k));
     let data;
@@ -499,19 +484,24 @@ if (searchPage) {
     }
     plausible('Search', { props: { query: q.toLowerCase().slice(0, 100), results: String(data.total), page: String(page), source: params.get('from') === 'blog' ? 'blog' : 'buscador' } });
 
+    if (data.total) {
+      status.append(el('p', { class: 'search-page-count' },
+        `${page > 1 ? `${page} · ` : ''}${fmtN(data.total)} ${data.total === 1 ? L.result : L.results} · ${(data.took_ms / 1000).toLocaleString(lang, { maximumFractionDigits: 2 })} s`));
+    }
     if (data.corrected) {
-      const fix = el('a', { href: `${location.pathname}?q=${encodeURIComponent(data.corrected)}` });
+      const fix = el('a', { href: queryURL(data.corrected) });
       fix.append(el('em', {}, data.corrected));
       notice(L.showing, fix, el('a', { href: link({ exact: '1' }) }, `${L.only} «${q}»`));
     }
     if (data.suggestion) {
-      const fix = el('a', { href: `${location.pathname}?q=${encodeURIComponent(data.suggestion)}` });
+      const fix = el('a', { href: queryURL(data.suggestion) });
       fix.append(el('em', {}, data.suggestion));
       notice(`${L.didyoumean}:`, fix);
     }
     if (data.relaxed) notice(L.relaxed);
 
     if (!data.total) {
+      searchPage.dataset.state = 'empty';
       const empty = el('div', { class: 'search-page-empty' });
       empty.append(el('h2', {}, `${L.nothing} «${q}»`), el('p', {}, L.nothinghint));
       const ex = examples();
@@ -520,11 +510,94 @@ if (searchPage) {
       if (params.get('kind') || params.get('cat') || params.get('tag') || params.get('year')) renderFilters(data);
       return;
     }
-    status.append(el('p', { class: 'search-page-count' },
-      `${fmtN(data.total)} ${data.total === 1 ? L.result : L.results} · ${(data.took_ms / 1000).toLocaleString(document.documentElement.lang || undefined, { maximumFractionDigits: 2 })} s`));
     renderFilters(data);
-    data.results.forEach((h, i) => list.append(card(h, i + 1)));
-    renderPager(data);
+    const per = data.per_page || 10;
+    data.results.forEach((h, i) => list.append(hit(h, (page - 1) * per + i + 1)));
+    if (cfg.dataset.scroll !== 'infinite') {
+      renderPager(data);
+      return;
+    }
+    infinite(data, api, per);
+  }
+
+  /* Infinite scroll (params.search.remote.scroll = "infinite"): the next
+     page loads when the end of the list comes into view, with a button as
+     the fallback and for keyboards. Going to a result and back restores the
+     pages already loaded and the scroll position. */
+  const memoryKey = `search-remote:${location.pathname}${location.search}`;
+  let loaded = page;
+  function remember() {
+    try {
+      sessionStorage.setItem(memoryKey, JSON.stringify({ loaded, y: Math.round(scrollY) }));
+    } catch { /* storage blocked: nothing to restore */ }
+  }
+
+  async function infinite(first, api, per) {
+    const pages = Math.min(first.pages, 50);
+    const box = el('div', { class: 'search-page-more' });
+    const btn = el('button', { type: 'button', class: 'search-more-btn' });
+    box.append(btn);
+    pager.textContent = '';
+    pager.append(box);
+    let busy = false;
+    const label = () => {
+      const left = first.total - Math.min(first.total, loaded * per);
+      if (loaded >= pages || left <= 0) {
+        btn.remove();
+        if (pages > 1) box.append(el('p', { class: 'search-more-end' }, L.end));
+        observer.disconnect();
+        return;
+      }
+      btn.disabled = false;
+      btn.textContent = `${L.loadmore} (${fmtN(left)})`;
+    };
+    const next = async () => {
+      if (busy || loaded >= pages) return;
+      busy = true;
+      btn.disabled = true;
+      btn.textContent = L.loading;
+      try {
+        const p2 = new URLSearchParams(api);
+        p2.set('page', String(loaded + 1));
+        const r = await fetch(`${API}?${p2}`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        d.results.forEach((h, i) => list.append(hit(h, loaded * per + i + 1)));
+        loaded += 1;
+      } catch {
+        btn.disabled = false;
+        btn.textContent = L.error;
+        busy = false;
+        return;
+      }
+      busy = false;
+      label();
+    };
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) next();
+    }, { rootMargin: '600px 0px' });
+    btn.addEventListener('click', next);
+    label();
+    if (loaded < pages) observer.observe(box);
+
+    // Back from a result: reload the pages that were open, then the scroll.
+    // Only on back/forward: opening the same search anew starts at the top.
+    let saved = null;
+    const nav = performance.getEntriesByType('navigation')[0];
+    try {
+      if (nav && nav.type === 'back_forward') saved = JSON.parse(sessionStorage.getItem(memoryKey) || 'null');
+      else sessionStorage.removeItem(memoryKey);
+    } catch { /* ignore */ }
+    if (saved && saved.loaded > loaded) {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      while (loaded < Math.min(saved.loaded, pages)) {
+        const before = loaded;
+        await next();
+        if (loaded === before) break;
+      }
+      scrollTo(0, saved.y || 0);
+    }
+    addEventListener('pagehide', remember);
   }
 
   if (q) run();
