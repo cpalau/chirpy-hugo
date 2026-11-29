@@ -12,6 +12,10 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- **Faster builds with a cached panel** (`params.cache_panel = true`, opt-in):
+  Recently Updated, Trending Tags and the search hints render once per language
+  instead of once per page. The HTML does not change.
+
 ### Changed
 
 ### Deprecated

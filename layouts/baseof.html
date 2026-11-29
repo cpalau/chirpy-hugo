@@ -21,11 +21,15 @@
           <!-- panel -->
           <aside aria-label="Panel" id="panel-wrapper" class="col-xl-3 ps-2 text-muted">
             <div class="access">
-              {{ partial "update-list.html" . }}
+              {{- /* Beyond upstream (opt-in, `params.cache_panel`): the panel and the
+                     search hints are the same on every page of a language, so
+                     they render once per language instead of once per page. */ -}}
+              {{- $cachePanel := site.Params.cache_panel }}
+              {{ if $cachePanel }}{{ partialCached "update-list.html" . .Lang }}{{ else }}{{ partial "update-list.html" . }}{{ end }}
               {{- if and (eq site.Params.search.backend "remote") site.Params.search.remote.panel (ne .Layout "search") }}
               {{ partial "search-panel.html" . }}
               {{- end }}
-              {{ partial "trending-tags.html" . }}
+              {{ if $cachePanel }}{{ partialCached "trending-tags.html" . .Lang }}{{ else }}{{ partial "trending-tags.html" . }}{{ end }}
             </div>
             {{ block "panel" . }}{{ end }}
           </aside>
@@ -39,7 +43,7 @@
           </div>
         </div>
 
-        {{ partial "search-results.html" . }}
+        {{ if site.Params.cache_panel }}{{ partialCached "search-results.html" . .Lang }}{{ else }}{{ partial "search-results.html" . }}{{ end }}
       </div>
 
       <aside aria-label="Scroll to Top">

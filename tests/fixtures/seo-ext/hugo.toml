@@ -124,6 +124,7 @@ theme = "chirpy-hugo"
 
 # Everything below is optional: the theme has a default for each key.
 [params]
+  cache_panel = true
   avatar = "/img/cover.png"
   social_preview_image = "/img/social-preview.png"
   logo = "/img/cover.png"
