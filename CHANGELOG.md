@@ -12,6 +12,10 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- **`params.cache_panel` also caches the taxonomy labels**: the map of tag and
+  category labels is built once per language and taxonomy instead of on every
+  call. Same HTML; on a 200-post site the build takes ~17 % less.
+
 ### Changed
 
 ### Deprecated

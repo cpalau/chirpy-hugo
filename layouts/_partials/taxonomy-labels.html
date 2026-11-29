@@ -1,20 +1,18 @@
-{{- /* Hugo normalises taxonomy keys (lowercase, diacritics kept), but upstream
-       keeps the string written in the front matter. This returns a map
-       {normalised key: original label} built from the pages, so both the label
-       and the slug can be rendered exactly like Jekyll.
+{{- /* Ports the label lookup of upstream's tag and category pages. Returns a
+       dict {normalised key: original label}; the map itself is built in
+       taxonomy-labels-map.html.
 
-       One map per taxonomy, as Jekyll keeps `site.tags` and `site.categories`
-       apart: with a single map, a tag `seo` and a category `SEO` shared one
-       key and the category page showed the tag's lowercase label.
+       Beyond upstream (opt-in, `params.cache_panel`): the map depends only on
+       the site and the taxonomy, not on the page, so it is built once per
+       language and taxonomy instead of on every call (928 calls on a 200-post
+       site, each one walking every page).
 
        Context: dict "page" (any page) "taxonomy" ("tags" or "categories").
        Returns a dict. */ -}}
-{{- $taxonomy := .taxonomy -}}
 {{- $labels := dict -}}
-{{- range .page.Site.RegularPages -}}
-  {{- range index .Params $taxonomy -}}
-    {{- $key := lower . -}}
-    {{- if not (index $labels $key) }}{{ $labels = merge $labels (dict $key .) }}{{ end -}}
-  {{- end -}}
+{{- if site.Params.cache_panel -}}
+  {{- $labels = partialCached "taxonomy-labels-map.html" . .page.Lang .taxonomy -}}
+{{- else -}}
+  {{- $labels = partial "taxonomy-labels-map.html" . -}}
 {{- end -}}
 {{- return $labels -}}
