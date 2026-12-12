@@ -269,6 +269,18 @@ expect('search entries end on a whole word', search.every((entry) => !/&[#a-zA-Z
   has('remote search: panel heading label', post, 'Search the blog</h2>');
   has('remote search: blog origin marker', post, '<input type="hidden" name="from" value="blog">');
   has('remote search: inline styles', post, '#panel-search{');
+  // With the remote backend the search library is not loaded, so on the
+  // categories/tags indexes and the search page jsdelivr-combine.html gets an
+  // empty URL list. Hugo's split returns [""] (Liquid's returns []), and the
+  // empty URL used to render <script src="/">: the home page parsed as a
+  // script, "Unexpected token '<'" in the console.
+  const emptySrc = [];
+  for (const entry of fs.readdirSync(OUT, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    if (/<script\b[^>]*\bsrc=(?:"\/"|'\/'|\/(?=[\s>]))/.test(fs.readFileSync(file, 'utf8'))) emptySrc.push(path.relative(OUT, file));
+  }
+  expect('remote search: no <script src="/"> on any page', emptySrc.length === 0, emptySrc.join(', '));
 }
 
 /* search page (layout "search", B32) */

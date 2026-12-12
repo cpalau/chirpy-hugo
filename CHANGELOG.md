@@ -20,6 +20,13 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Fixed
 
+- **`Unexpected token '<'` on the categories and tags indexes and the search
+  page with the remote search backend.** Those pages loaded the home page as a
+  script (`<script defer src="/">`). With `params.search.backend = "remote"`
+  they have no vendor script to load, and Hugo's `split` turns the empty list
+  into `[""]` where Liquid's returns `[]`; `jsdelivr-combine.html` now skips
+  empty URLs. Covered by `test:seo:ext`.
+
 ### Security
 
 ## [1.23.0] - 2026-11-29
