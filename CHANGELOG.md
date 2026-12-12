@@ -20,6 +20,20 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Fixed
 
+### Security
+
+## [1.23.1] - 2026-12-12
+
+### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
 - **`Unexpected token '<'` on the categories and tags indexes and the search
   page with the remote search backend.** Those pages loaded the home page as a
   script (`<script defer src="/">`). With `params.search.backend = "remote"`
