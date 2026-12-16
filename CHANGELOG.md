@@ -20,6 +20,15 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Fixed
 
+- **Pages with `sitemap: {disable: true}` were listed in the sitemap.** The
+  theme's `sitemap.xml` added every standalone page (and every post) without
+  looking at `.Sitemap.Disable`, so a search page that `robots.txt` disallows
+  still appeared there and Search Console reports it as a URL blocked by
+  robots.txt. Both loops now skip those pages, as `sitemap: false` does in
+  jekyll-sitemap. The `test:seo:ext` check that should have caught it read the
+  root `sitemap.xml`, which in a multilingual build is only the index; it now
+  reads the language sitemap.
+
 ### Security
 
 ## [1.23.1] - 2026-12-12

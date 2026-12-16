@@ -132,6 +132,11 @@ const sitemapFile = path.join(OUT, 'en/sitemap.xml');
 const sitemapXml = fs.existsSync(sitemapFile) ? fs.readFileSync(sitemapFile, 'utf8') : fs.readFileSync(path.join(OUT, 'sitemap.xml'), 'utf8');
 has('sitemap declares the image namespace', sitemapXml, 'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
 has('sitemap lists the cover of a post', sitemapXml, '<image:loc>http://127.0.0.1:4100/img/cover.png</image:loc>');
+/* `sitemap: {disable: true}` keeps a page out, as `sitemap: false` does in
+   jekyll-sitemap. The fixture's search page has it and robots.txt disallows it;
+   listing it anyway makes Search Console report a URL blocked by robots.txt. */
+expect('sitemap omits pages with sitemap.disable', !/\/buscar\/<\/loc>/.test(sitemapXml), 'buscar listed');
+has('sitemap still lists pages without it', sitemapXml, '/secret/</loc>');
 
 /* llms.txt */
 const llmsFile = path.join(OUT, 'llms.txt');
@@ -299,8 +304,9 @@ expect('search entries end on a whole word', search.every((entry) => !/&[#a-zA-Z
   has('search page: topbar setting reaches the script', sp, 'data-topbar="page"');
   has('search page: noindex', sp, /<meta name="robots" content="noindex/);
   has('search page: topbar shows the page title', sp, /<div id="topbar-title">\s*Buscador\s*<\/div>/);
-  const sitemap = fs.readFileSync(path.join(OUT, 'sitemap.xml'), 'utf8');
-  expect('search page: not in the sitemap', !sitemap.includes('/buscar/'));
+  // The per-language sitemap: in this multilingual build the root sitemap.xml
+  // is only the index, so a check there passed without looking at any page.
+  expect('search page: not in the sitemap', !sitemapXml.includes('/buscar/'));
 }
 
 /* extra robots.txt rules (params.robots.disallow) */
