@@ -20,6 +20,20 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Fixed
 
+### Security
+
+## [1.23.2] - 2026-12-16
+
+### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
 - **Pages with `sitemap: {disable: true}` were listed in the sitemap.** The
   theme's `sitemap.xml` added every standalone page (and every post) without
   looking at `.Sitemap.Disable`, so a search page that `robots.txt` disallows
