@@ -320,6 +320,14 @@
 {{- with $logo -}}
   {{- $publisher := printf `{"@type":"Organization","logo":{"@type":"ImageObject","url":%s}` (partial "jsonify.html" .) -}}
   {{- with $author.name }}{{ $publisher = printf `%s,"name":%s` $publisher (partial "jsonify.html" .) }}{{ end -}}
+  {{- /* Beyond upstream (opt-in, `params.seo.publisher_details`): the gem's
+         publisher is only a logo and a name, which validators such as Ahrefs
+         report as an incomplete Organization. The switch adds the site's
+         social profiles and its home URL, in the gem's sorted key order. */ -}}
+  {{- if $site.Params.seo.publisher_details -}}
+    {{- with $site.Params.social.links }}{{ $publisher = printf `%s,"sameAs":%s` $publisher (partial "jsonify.html" .) }}{{ end -}}
+    {{- $publisher = printf `%s,"url":%s` $publisher (partial "jsonify.html" $site.Home.Permalink) -}}
+  {{- end -}}
   {{- $publisher = printf `%s}` $publisher -}}
   {{- $ld = $ld | append (printf `"publisher":%s` $publisher) -}}
 {{- end -}}

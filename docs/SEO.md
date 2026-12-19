@@ -144,7 +144,7 @@ Keys are emitted in the gem's sorted order. `author`, `dateModified`,
 | `image` | the absolute URL when `image` only declares a path; otherwise `{alt, lqip, width, height, …, url, @type: imageObject}` |
 | `mainEntityOfPage` | only for `BlogPosting` and `CreativeWork`: `{@type: WebPage, @id: canonical}` |
 | `name` | `seo.name`, or the social name (then the site title) on the home page and `/about/` |
-| `publisher` | when `params.logo` is set: `{@type: Organization, logo: {…url}, name: author}` |
+| `publisher` | when `params.logo` is set: `{@type: Organization, logo: {…url}, name: author}`; with the opt-in `params.seo.publisher_details` it also gets `sameAs` (`params.social.links`) and `url` (the home page) |
 | `sameAs` | `seo.links`, or `params.social.links` on the home page and `/about/` |
 | `url` | the canonical URL |
 

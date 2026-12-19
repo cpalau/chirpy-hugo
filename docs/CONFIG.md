@@ -372,6 +372,7 @@ rendered HTML stays byte-identical to the original until a site enables one.
 | `params.seo.max_image_preview` | `""` | `max-image-preview:large\|standard\|none`; Google Discover requires `large` for big thumbnails |
 | `params.seo.image_sitemap` | `false` | add each post cover to the sitemap with the image extension |
 | `params.seo.image_object` | `false` | JSON-LD image as a schema.org `ImageObject`: the type is capitalised, `alt` becomes `caption` and the `lqip` placeholder is dropped |
+| `params.seo.publisher_details` | `false` | add `url` (the home page) and `sameAs` (`params.social.links`) to the JSON-LD `publisher`; the gem emits only its logo and name, which SEO auditors report as an incomplete Organization |
 | `params.seo.noindex_404` | `false` | `noindex` on the 404 page |
 | `params.seo.term_description` | `""` | meta description of a term page without its own `description`; `{term}` is the displayed term (empty keeps the site description) |
 | `params.seo.term_title` | `""` | `<title>`, `og:title` and JSON-LD headline of a term page, e.g. `"Posts about {term}"`; the H1 is unchanged |

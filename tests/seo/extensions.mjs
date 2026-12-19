@@ -18,7 +18,7 @@
  *   · article section/tag/author;
  *   · og:image type and dimensions read from the asset;
  *   · the sitemap limit warning;
- *   · schema.org ImageObject, noindex on 404, zoomable viewport and the
+ *   · schema.org ImageObject, the publisher's url and sameAs, noindex on 404, zoomable viewport and the
  *     search.json content cap.
  *
  * It finishes by running the standards gate over the same build, so the new
@@ -236,6 +236,15 @@ const posting = [...page('posts/hello').matchAll(/<script type="application\/ld\
 expect('JSON-LD image is an ImageObject', posting?.image?.['@type'] === 'ImageObject', posting?.image?.['@type']);
 expect('ImageObject carries the alt as caption', posting?.image?.caption === 'Cover', posting?.image?.caption);
 expect('ImageObject has no alt or lqip', posting?.image && !('alt' in posting.image) && !('lqip' in posting.image));
+
+/* publisher with url and sameAs */
+expect('publisher has the home URL', posting?.publisher?.url === 'http://127.0.0.1:4100/', posting?.publisher?.url);
+expect(
+  'publisher has the social profiles',
+  JSON.stringify(posting?.publisher?.sameAs) === '["https://github.com/example"]',
+  JSON.stringify(posting?.publisher?.sameAs),
+);
+expect('publisher keeps the logo', posting?.publisher?.logo?.url?.endsWith('/img/cover.png'), posting?.publisher?.logo?.url);
 
 /* 404 noindex */
 const notFoundFile = path.join(OUT, '404.html');

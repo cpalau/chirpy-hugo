@@ -12,6 +12,8 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- `params.seo.publisher_details` (opt-in): the JSON-LD `publisher` also carries the site's home URL and its social profiles (`sameAs`), so SEO auditors stop reporting an incomplete Organization. Off by default: the output stays identical to jekyll-seo-tag.
+
 ### Changed
 
 ### Deprecated

@@ -76,6 +76,9 @@ google_site_verification = ""
   # JSON-LD image as a valid schema.org `ImageObject` (upstream emits
   # `imageObject` with `alt` and `lqip`, which are not schema.org properties).
   image_object = false
+  # JSON-LD publisher with the home URL and `social.links` as `sameAs` (upstream
+  # emits only the logo and the name: an incomplete Organization).
+  publisher_details = false
   # `noindex` on the 404 page.
   noindex_404 = false
   # Meta description of a term page without its own `description`. `{term}`
