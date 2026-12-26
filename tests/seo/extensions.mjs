@@ -391,7 +391,10 @@ expect('pages that are not posts get no print assets', !page('').includes('chirp
 
 /* a tag and a category with the same name keep their own labels */
 has('category page shows the category label', page('categories/mixed'), '<title>Posts about Mixed</title>');
-has('tag page shows the tag label', page('tags/mixed'), '<title>Posts about mixed</title>');
+has('tag page shows the tag label', page('tags/mixed'), '<title>Posts tagged mixed</title>');
+has('term_title map: the tag uses its own template', page('tags/alpha'), '<title>Posts tagged alpha</title>');
+has('term_title map: og:title follows the taxonomy', page('tags/alpha'), '<meta property="og:title" content="Posts tagged alpha"');
+has('term_description string still applies to tags', page('tags/alpha'), '<meta name="description" content="Everything published about alpha, from the');
 
 /* Day.js locale file */
 has('es page loads the site es locale', page('es/posts/hello'), /<script defer src="\/assets\/js\/dayjs\/es\.js"><\/script>/);

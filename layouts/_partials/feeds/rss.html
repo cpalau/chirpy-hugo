@@ -15,7 +15,7 @@
 {{- $title := partial "feeds/title.html" . -}}
 {{- $desc := site.Params.description | default "" -}}
 {{- if eq .Kind "term" -}}
-  {{- with site.Params.seo.term_description -}}
+  {{- with partial "seo/term-template.html" (dict "setting" site.Params.seo.term_description "page" .) -}}
     {{- $desc = replace . "{term}" (partial "display-title.html" $) -}}
   {{- end -}}
 {{- end -}}

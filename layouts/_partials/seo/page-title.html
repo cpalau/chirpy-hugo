@@ -2,11 +2,12 @@
        headline. It is `display-title.html` except on a term page when
        `params.seo.term_title` is set (beyond upstream, opt-in): a bare tag
        name such as "python" makes a short, ambiguous search result.
-       `{term}` is replaced with the displayed term. The visible H1 is not
+       `{term}` is replaced with the displayed term; a map keyed by taxonomy
+       sets one template per taxonomy (`seo/term-template.html`). The visible H1 is not
        affected. Returns a string. */ -}}
 {{- $title := partial "display-title.html" . -}}
 {{- if eq .Kind "term" -}}
-  {{- with site.Params.seo.term_title -}}
+  {{- with partial "seo/term-template.html" (dict "setting" site.Params.seo.term_title "page" .) -}}
     {{- $title = replace . "{term}" $title -}}
   {{- end -}}
 {{- end -}}

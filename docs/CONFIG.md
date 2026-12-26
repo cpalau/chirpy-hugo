@@ -374,8 +374,8 @@ rendered HTML stays byte-identical to the original until a site enables one.
 | `params.seo.image_object` | `false` | JSON-LD image as a schema.org `ImageObject`: the type is capitalised, `alt` becomes `caption` and the `lqip` placeholder is dropped |
 | `params.seo.publisher_details` | `false` | add `url` (the home page) and `sameAs` (`params.social.links`) to the JSON-LD `publisher`; the gem emits only its logo and name, which SEO auditors report as an incomplete Organization |
 | `params.seo.noindex_404` | `false` | `noindex` on the 404 page |
-| `params.seo.term_description` | `""` | meta description of a term page without its own `description`; `{term}` is the displayed term (empty keeps the site description) |
-| `params.seo.term_title` | `""` | `<title>`, `og:title` and JSON-LD headline of a term page, e.g. `"Posts about {term}"`; the H1 is unchanged |
+| `params.seo.term_description` | `""` | meta description of a term page without its own `description`; `{term}` is the displayed term (empty keeps the site description). A string, or a map keyed by taxonomy (`categories`, `tags`, optional `default`) |
+| `params.seo.term_title` | `""` | `<title>`, `og:title` and JSON-LD headline of a term page, e.g. `"Posts about {term}"`; the H1 is unchanged. A string, or a map keyed by taxonomy (`categories`, `tags`, optional `default`) so a tag and a category with the same name do not share a title |
 | `params.assets.dayjs_locale` | `""` | Day.js locale file the site serves, with `:LOCALE` replaced by the language code (e.g. `"/assets/js/dayjs/:LOCALE.js"`); in self-host mode upstream only ships `en.js`, so dates are rewritten in English |
 | `params.a11y.allow_zoom` | `false` | drop `user-scalable=no` from the viewport so pinch-zoom works (WCAG 1.4.4, D-24) |
 | `params.performance.content_visibility` | `false` | `content-visibility:auto` for article blocks below the fold: faster first paint on long posts, at the cost of pixel parity (D-28) |

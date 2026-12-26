@@ -12,6 +12,8 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- `params.seo.term_title` and `params.seo.term_description` also accept a map keyed by taxonomy (`categories`, `tags`, optional `default`), so a tag and a category with the same name ("docker") get different titles and descriptions instead of being reported as duplicates. The string form keeps working unchanged; the RSS feed of a term follows the same description.
+
 ### Changed
 
 ### Deprecated

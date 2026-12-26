@@ -1,0 +1,12 @@
+{{- /* Beyond upstream: resolves a term template setting
+       (`params.seo.term_title`, `params.seo.term_description`). The setting is
+       either one string for every taxonomy or a map keyed by the taxonomy's
+       plural name (`categories`, `tags`), so a tag and a category that share a
+       name ("docker") get different titles and descriptions; a taxonomy
+       missing from the map falls back to its `default` key, then to "".
+       Takes (dict "setting" <value> "page" <term page>). Returns a string. */ -}}
+{{- $tpl := .setting -}}
+{{- if reflect.IsMap $tpl -}}
+  {{- $tpl = index $tpl .page.Data.Plural | default (index $tpl "default") | default "" -}}
+{{- end -}}
+{{- return ($tpl | default "") -}}

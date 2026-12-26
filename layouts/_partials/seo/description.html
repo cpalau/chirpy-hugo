@@ -33,7 +33,7 @@
   {{- /* Beyond upstream (opt-in, `params.seo.term_description`): every term
          page would otherwise share the site description. `{term}` is the
          term as the page displays it. */ -}}
-  {{- with site.Params.seo.term_description -}}
+  {{- with partial "seo/term-template.html" (dict "setting" site.Params.seo.term_description "page" $page) -}}
     {{- $text = replace . "{term}" (partial "display-title.html" $page) -}}
   {{- end -}}
 {{- end -}}

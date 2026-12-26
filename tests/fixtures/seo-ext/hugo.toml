@@ -167,8 +167,14 @@ defaultContentLanguageInSubdir = false
   publisher_details = true
   noindex_404 = true
   term_description = "Everything published about {term}, from the basics to the details."
-  term_title = "Posts about {term}"
   title_suffix = false
+
+  # A map keyed by taxonomy: the category "Mixed" and the tag "mixed" would
+  # otherwise share one <title>. term_description stays a string, so both
+  # forms are covered.
+  [params.seo.term_title]
+    categories = "Posts about {term}"
+    tags = "Posts tagged {term}"
 
 [params.feeds]
   discovery = true
