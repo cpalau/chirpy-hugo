@@ -395,6 +395,10 @@ has('tag page shows the tag label', page('tags/mixed'), '<title>Posts tagged mix
 has('term_title map: the tag uses its own template', page('tags/alpha'), '<title>Posts tagged alpha</title>');
 has('term_title map: og:title follows the taxonomy', page('tags/alpha'), '<meta property="og:title" content="Posts tagged alpha"');
 has('term_description string still applies to tags', page('tags/alpha'), '<meta name="description" content="Everything published about alpha, from the');
+has('term_index_titles: <title> uses the _index.md title', page('tags/beta'), '<title>Posts tagged BETA</title>');
+expect('term_index_titles: H1 uses the _index.md title', /<h1 class="ps-lg-2">\s*<i[^>]*><\/i>\s*BETA\s*</.test(page('tags/beta')));
+has('term_index_titles: post chip uses the _index.md title', page('posts/hello'), 'tags/beta/" class="post-tag no-text-decoration">BETA<');
+has('term_index_titles: a term without _index.md keeps its label', page('posts/hello'), 'tags/alpha/" class="post-tag no-text-decoration">alpha<');
 
 /* Day.js locale file */
 has('es page loads the site es locale', page('es/posts/hello'), /<script defer src="\/assets\/js\/dayjs\/es\.js"><\/script>/);

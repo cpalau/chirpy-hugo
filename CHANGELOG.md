@@ -12,6 +12,8 @@ follow the template in [`docs/RELEASING.md`](docs/RELEASING.md) §4.2.
 
 ### Added
 
+- `params.layout.term_index_titles` (opt-in): a tag or category with its own `_index.md` is labelled with that file's `title` everywhere (H1, `<title>`, post chips, tag cloud), so `content/tags/ia/_index.md` with `title: "IA"` shows «IA» while front matter keeps `tags: ["ia"]` and the URL stays `/tags/ia/`. Before, the label always came from the posts' front matter and the `_index.md` title was ignored when it only changed the case.
+
 ### Changed
 
 ### Deprecated

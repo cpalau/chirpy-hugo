@@ -18,4 +18,19 @@
     {{- if not (index $labels $key) }}{{ $labels = merge $labels (dict $key .) }}{{ end -}}
   {{- end -}}
 {{- end -}}
+{{- /* Beyond upstream (opt-in, `params.layout.term_index_titles`): a term
+       with its own content file (`content/tags/ia/_index.md`) is labelled
+       with that file's `title` everywhere (H1, <title>, post chips, tag
+       cloud), so a site can keep lowercase keys in front matter and still
+       show "IA" or "PostgreSQL". Jekyll has no such file, so it is off by
+       default and the output stays identical to upstream. */ -}}
+{{- if site.Params.layout.term_index_titles -}}
+  {{- range $key, $_ := index .page.Site.Taxonomies $taxonomy -}}
+    {{- with $.page.Site.GetPage (printf "/%s/%s" $taxonomy $key) -}}
+      {{- if and .File .Title -}}
+        {{- $labels = merge $labels (dict (lower $key) .Title) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 {{- return $labels -}}

@@ -183,6 +183,7 @@ defaultContentLanguageInSubdir = false
 
 [params.layout]
   anchor_no_wrap = true
+  term_index_titles = true
 
 [params.a11y]
   allow_zoom = true
